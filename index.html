@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topologías de Red</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;600&display=swap');
+
+  :root {
+    --bg: #0d0d14;
+    --panel: #13131e;
+    --border: #1e1e30;
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --node-bg: #1a1a2e;
+    --node-border: #2d2d50;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+
+  h1 {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(1.4rem, 3vw, 2.2rem);
+    text-align: center;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 48px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 28px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    transition: border-color 0.3s, transform 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--card-accent, var(--accent));
+  }
+
+  .card:hover {
+    border-color: var(--card-accent, var(--accent));
+    transform: translateY(-3px);
+  }
+
+  .card-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--card-accent, var(--accent));
+    margin-bottom: 4px;
+  }
+
+  .card-type {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 14px;
+    color: var(--text);
+  }
+
+  svg {
+    width: 100%;
+    height: 200px;
+    display: block;
+  }
+
+  .desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-top: 14px;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+
+  /* Node style */
+  .node circle {
+    fill: var(--node-bg);
+    stroke-width: 2;
+    transition: all 0.2s;
+  }
+  .node text {
+    fill: #94a3b8;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .link {
+    stroke-width: 1.5;
+    fill: none;
+    stroke-dasharray: 200;
+    stroke-dashoffset: 200;
+    animation: drawLine 1s ease forwards;
+  }
+  @keyframes drawLine {
+    to { stroke-dashoffset: 0; }
+  }
+  .hub circle {
+    fill: #1a1a2e;
+    stroke-width: 3;
+  }
+  .hub text {
+    fill: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 8px;
+    text-anchor: middle;
+    dominant-baseline: central;
+    font-weight: 700;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-family: 'Space Mono', monospace;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-right: 4px;
+    margin-bottom: 8px;
+  }
+
+  /* Pulse animation for nodes */
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .data-packet {
+    animation: movePacket linear infinite;
+  }
+
+  @keyframes movePacket {
+    0% { opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Topologías de Red</h1>
+<p class="subtitle">// Esquemas de distribución de nodos en redes de computadoras</p>
+
+<div class="grid">
+
+  <!-- 1. BUS -->
+  <div class="card" style="--card-accent: #00e5ff;">
+    <div class="card-title">Topología 01</div>
+    <div class="card-type">Red en Bus</div>
+    <span class="tag" style="background:#00e5ff18;color:#00e5ff;">Física / Lógica</span>
+    <span class="tag" style="background:#1e293b;color:#64748b;">Broadcast</span>
+    <svg viewBox="0 0 300 160">
+      <!-- Bus cable -->
+      <line x1="30" y1="80" x2="270" y2="80" stroke="#00e5ff" stroke-width="2.5" opacity="0.7"/>
+      <!-- Terminadores -->
+      <rect x="18" y="73" width="12" height="14" rx="2" fill="#00e5ff" opacity="0.8"/>
+      <rect x="270" y="73" width="12" height="14" rx="2" fill="#00e5ff" opacity="0.8"/>
+      <text x="14" y="100" fill="#00e5ff" font-family="Space Mono" font-size="7" opacity="0.6">50Ω</text>
+      <text x="265" y="100" fill="#00e5ff" font-family="Space Mono" font-size="7" opacity="0.6">50Ω</text>
+
+      <!-- Nodos superiores -->
+      <g class="node">
+        <line x1="75" y1="80" x2="75" y2="45" stroke="#00e5ff" stroke-width="1.5" opacity="0.5"/>
+        <circle cx="75" cy="35" r="18" stroke="#00e5ff"/>
+        <text x="75" y="35">N1</text>
+      </g>
+      <g class="node">
+        <line x1="150" y1="80" x2="150" y2="45" stroke="#00e5ff" stroke-width="1.5" opacity="0.5"/>
+        <circle cx="150" cy="35" r="18" stroke="#00e5ff"/>
+        <text x="150" y="35">N2</text>
+      </g>
+      <g class="node">
+        <line x1="225" y1="80" x2="225" y2="45" stroke="#00e5ff" stroke-width="1.5" opacity="0.5"/>
+        <circle cx="225" cy="35" r="18" stroke="#00e5ff"/>
+        <text x="225" y="35">N3</text>
+      </g>
+
+      <!-- Nodos inferiores -->
+      <g class="node">
+        <line x1="112" y1="80" x2="112" y2="115" stroke="#00e5ff" stroke-width="1.5" opacity="0.5"/>
+        <circle cx="112" cy="125" r="18" stroke="#00e5ff"/>
+        <text x="112" y="125">N4</text>
+      </g>
+      <g class="node">
+        <line x1="188" y1="80" x2="188" y2="115" stroke="#00e5ff" stroke-width="1.5" opacity="0.5"/>
+        <circle cx="188" cy="125" r="18" stroke="#00e5ff"/>
+        <text x="188" y="125">N5</text>
+      </g>
+
+      <!-- Data packet animation -->
+      <circle r="4" fill="#00e5ff" opacity="0.9">
+        <animateMotion dur="2.5s" repeatCount="indefinite" path="M30,80 L270,80"/>
+      </circle>
+
+      <text x="150" y="155" fill="#334155" font-family="Space Mono" font-size="8" text-anchor="middle">Canal compartido — CSMA/CD</text>
+    </svg>
+    <p class="desc">Todos los nodos se conectan al mismo canal de comunicación (bus). Cada extremo lleva una <strong>impedancia terminal (50Ω)</strong>. Los datos se transmiten por el canal y todos los nodos los reciben, pero sólo el destinatario los procesa.</p>
+  </div>
+
+  <!-- 2. ESTRELLA -->
+  <div class="card" style="--card-accent: #a855f7;">
+    <div class="card-title">Topología 02</div>
+    <div class="card-type">Red en Estrella</div>
+    <span class="tag" style="background:#a855f718;color:#a855f7;">Centralizada</span>
+    <span class="tag" style="background:#1e293b;color:#64748b;">Hub / Switch</span>
+    <svg viewBox="0 0 300 160">
+      <!-- Conexiones al hub -->
+      <line x1="150" y1="80" x2="60" y2="30" stroke="#a855f7" stroke-width="1.5" opacity="0.6"/>
+      <line x1="150" y1="80" x2="150" y2="20" stroke="#a855f7" stroke-width="1.5" opacity="0.6"/>
+      <line x1="150" y1="80" x2="240" y2="30" stroke="#a855f7" stroke-width="1.5" opacity="0.6"/>
+      <line x1="150" y1="80" x2="240" y2="130" stroke="#a855f7" stroke-width="1.5" opacity="0.6"/>
+      <line x1="150" y1="80" x2="150" y2="145" stroke="#a855f7" stroke-width="1.5" opacity="0.6"/>
+      <line x1="150" y1="80" x2="60" y2="130" stroke="#a855f7" stroke-width="1.5" opacity="0.6"/>
+
+      <!-- Hub central -->
+      <g class="hub">
+        <circle cx="150" cy="80" r="22" stroke="#a855f7"/>
+        <text x="150" y="80">HUB</text>
+      </g>
+
+      <!-- Nodos -->
+      <g class="node"><circle cx="60" cy="30" r="16" stroke="#a855f7"/><text x="60" y="30">N1</text></g>
+      <g class="node"><circle cx="150" cy="20" r="16" stroke="#a855f7"/><text x="150" y="20">N2</text></g>
+      <g class="node"><circle cx="240" cy="30" r="16" stroke="#a855f7"/><text x="240" y="30">N3</text></g>
+      <g class="node"><circle cx="240" cy="130" r="16" stroke="#a855f7"/><text x="240" y="130">N4</text></g>
+      <g class="node"><circle cx="150" cy="145" r="16" stroke="#a855f7"/><text x="150" y="145">N5</text></g>
+      <g class="node"><circle cx="60" cy="130" r="16" stroke="#a855f7"/><text x="60" y="130">N6</text></g>
+
+      <text x="150" y="158" fill="#334155" font-family="Space Mono" font-size="8" text-anchor="middle">Punto central de fallo — HUB</text>
+    </svg>
+    <p class="desc">Un <strong>concentrador (hub)</strong> central conecta todos los nodos mediante segmentos individuales de cableado. Fácil administración y localización de fallos. Si el hub falla, toda la red queda inoperativa.</p>
+  </div>
+
+  <!-- 3. BUS-ESTRELLA -->
+  <div class="card" style="--card-accent: #f59e0b;">
+    <div class="card-title">Topología 03</div>
+    <div class="card-type">Red Bus-Estrella</div>
+    <span class="tag" style="background:#f59e0b18;color:#f59e0b;">Híbrida</span>
+    <span class="tag" style="background:#1e293b;color:#64748b;">Backbone</span>
+    <svg viewBox="0 0 300 160">
+      <!-- Backbone (bus troncal) -->
+      <line x1="90" y1="80" x2="210" y2="80" stroke="#f59e0b" stroke-width="2.5" opacity="0.8"/>
+
+      <!-- Hub izquierdo -->
+      <line x1="90" y1="80" x2="90" y2="80" stroke="#f59e0b" stroke-width="1.5"/>
+      <g class="hub">
+        <circle cx="90" cy="80" r="18" stroke="#f59e0b"/>
+        <text x="90" y="80" style="font-size:7px">HUB</text>
+      </g>
+      <!-- Nodos izq -->
+      <line x1="90" y1="62" x2="40" y2="35" stroke="#f59e0b" stroke-width="1" opacity="0.5"/>
+      <line x1="90" y1="62" x2="90" y2="25" stroke="#f59e0b" stroke-width="1" opacity="0.5"/>
+      <line x1="90" y1="98" x2="40" y2="130" stroke="#f59e0b" stroke-width="1" opacity="0.5"/>
+      <line x1="90" y1="98" x2="90" y2="140" stroke="#f59e0b" stroke-width="1" opacity="0.5"/>
+      <g class="node"><circle cx="40" cy="30" r="13" stroke="#f59e0b"/><text x="40" y="30">N1</text></g>
+      <g class="node"><circle cx="90" cy="20" r="13" stroke="#f59e0b"/><text x="90" y="20">N2</text></g>
+      <g class="node"><circle cx="40" cy="135" r="13" stroke="#f59e0b"/><text x="40" y="135">N3</text></g>
+      <g class="node"><circle cx="90" cy="148" r="13" stroke="#f59e0b"/><text x="90" y="148">N4</text></g>
+
+      <!-- Hub derecho -->
+      <g class="hub">
+        <circle cx="210" cy="80" r="18" stroke="#f59e0b"/>
+        <text x="210" y="80" style="font-size:7px">HUB</text>
+      </g>
+      <!-- Nodos der -->
+      <line x1="210" y1="62" x2="260" y2="35" stroke="#f59e0b" stroke-width="1" opacity="0.5"/>
+      <line x1="210" y1="62" x2="210" y2="25" stroke="#f59e0b" stroke-width="1" opacity="0.5"/>
+      <line x1="210" y1="98" x2="260" y2="130" stroke="#f59e0b" stroke-width="1" opacity="0.5"/>
+      <line x1="210" y1="98" x2="210" y2="140" stroke="#f59e0b" stroke-width="1" opacity="0.5"/>
+      <g class="node"><circle cx="260" cy="30" r="13" stroke="#f59e0b"/><text x="260" y="30">N5</text></g>
+      <g class="node"><circle cx="210" cy="20" r="13" stroke="#f59e0b"/><text x="210" y="20">N6</text></g>
+      <g class="node"><circle cx="260" cy="135" r="13" stroke="#f59e0b"/><text x="260" y="135">N7</text></g>
+      <g class="node"><circle cx="210" cy="148" r="13" stroke="#f59e0b"/><text x="210" y="148">N8</text></g>
+
+      <text x="150" y="158" fill="#334155" font-family="Space Mono" font-size="8" text-anchor="middle">Red troncal (backbone) — Hubs interconectados</text>
+    </svg>
+    <p class="desc">Versión modificada de la estrella. Varios <strong>hubs se interconectan mediante un bus troncal (backbone)</strong>. Los segmentos actúan como bus individual. Permite ampliar la red sin resistencias de carga visibles.</p>
+  </div>
+
+  <!-- 4. ANILLO -->
+  <div class="card" style="--card-accent: #10b981;">
+    <div class="card-title">Topología 04</div>
+    <div class="card-type">Red en Anillo</div>
+    <span class="tag" style="background:#10b98118;color:#10b981;">Token Ring</span>
+    <span class="tag" style="background:#1e293b;color:#64748b;">IEEE 802.5</span>
+    <svg viewBox="0 0 300 170">
+      <!-- Anillo -->
+      <circle cx="150" cy="85" r="55" stroke="#10b981" stroke-width="2" fill="none" opacity="0.4"/>
+      <circle cx="150" cy="85" r="55" stroke="#10b981" stroke-width="1" fill="none" stroke-dasharray="345" opacity="0.2"/>
+
+      <!-- Nodos en el anillo -->
+      <!-- N1 arriba -->
+      <line x1="150" y1="30" x2="150" y2="30" stroke="#10b981" stroke-width="1.5" opacity="0.5"/>
+      <g class="node"><circle cx="150" cy="20" r="16" stroke="#10b981"/><text x="150" y="20">N1</text></g>
+      <!-- N2 derecha-arriba -->
+      <g class="node"><circle cx="218" cy="47" r="16" stroke="#10b981"/><text x="218" y="47">N2</text></g>
+      <!-- N3 derecha -->
+      <g class="node"><circle cx="232" cy="115" r="16" stroke="#10b981"/><text x="232" y="115">N3</text></g>
+      <!-- N4 abajo -->
+      <g class="node"><circle cx="150" cy="150" r="16" stroke="#10b981"/><text x="150" y="150">N4</text></g>
+      <!-- N5 izquierda -->
+      <g class="node"><circle cx="68" cy="115" r="16" stroke="#10b981"/><text x="68" y="115">N5</text></g>
+      <!-- N6 izquierda-arriba -->
+      <g class="node"><circle cx="82" cy="47" r="16" stroke="#10b981"/><text x="82" y="47">N6</text></g>
+
+      <!-- Token packet animación -->
+      <circle r="5" fill="#10b981" opacity="0.9">
+        <animateMotion dur="3s" repeatCount="indefinite"
+          path="M150,30 A55,55 0 0,1 205,47 A55,55 0 0,1 205,123 A55,55 0 0,1 150,140 A55,55 0 0,1 95,123 A55,55 0 0,1 95,47 Z"/>
+      </circle>
+
+      <!-- Dirección flecha -->
+      <text x="155" y="88" fill="#10b981" font-family="Space Mono" font-size="9" opacity="0.6">→</text>
+
+      <text x="150" y="165" fill="#334155" font-family="Space Mono" font-size="8" text-anchor="middle">Testigo (token) circula en el anillo</text>
+    </svg>
+    <p class="desc">Los nodos se conectan en <strong>círculo continuo</strong>, sin inicio ni fin lógico y sin resistencias de carga. Los datos viajan en una dirección usando un testigo (<em>token</em>). Más fiable que bus y adecuada para grandes volúmenes de tráfico.</p>
+  </div>
+
+  <!-- 5. ÁRBOL / JERÁRQUICA -->
+  <div class="card" style="--card-accent: #f43f5e; grid-column: span 1;">
+    <div class="card-title">Topología 05</div>
+    <div class="card-type">Red Jerárquica (Árbol)</div>
+    <span class="tag" style="background:#f43f5e18;color:#f43f5e;">WAN / Interredes</span>
+    <span class="tag" style="background:#1e293b;color:#64748b;">Multinivel</span>
+    <svg viewBox="0 0 300 170">
+      <!-- Raíz -->
+      <g class="hub">
+        <circle cx="150" cy="22" r="18" stroke="#f43f5e"/>
+        <text x="150" y="22" style="font-size:7px">RAÍZ</text>
+      </g>
+
+      <!-- Nivel 2 -->
+      <line x1="150" y1="40" x2="80" y2="72" stroke="#f43f5e" stroke-width="1.5" opacity="0.6"/>
+      <line x1="150" y1="40" x2="220" y2="72" stroke="#f43f5e" stroke-width="1.5" opacity="0.6"/>
+
+      <g class="hub">
+        <circle cx="80" cy="80" r="16" stroke="#f43f5e"/>
+        <text x="80" y="80" style="font-size:7px">SW1</text>
+      </g>
+      <g class="hub">
+        <circle cx="220" cy="80" r="16" stroke="#f43f5e"/>
+        <text x="220" y="80" style="font-size:7px">SW2</text>
+      </g>
+
+      <!-- Nivel 3 izquierdo -->
+      <line x1="80" y1="96" x2="40" y2="128" stroke="#f43f5e" stroke-width="1" opacity="0.5"/>
+      <line x1="80" y1="96" x2="80" y2="128" stroke="#f43f5e" stroke-width="1" opacity="0.5"/>
+      <line x1="80" y1="96" x2="120" y2="128" stroke="#f43f5e" stroke-width="1" opacity="0.5"/>
+
+      <g class="node"><circle cx="40" cy="138" r="14" stroke="#f43f5e"/><text x="40" y="138">N1</text></g>
+      <g class="node"><circle cx="80" cy="138" r="14" stroke="#f43f5e"/><text x="80" y="138">N2</text></g>
+      <g class="node"><circle cx="120" cy="138" r="14" stroke="#f43f5e"/><text x="120" y="138">N3</text></g>
+
+      <!-- Nivel 3 derecho -->
+      <line x1="220" y1="96" x2="180" y2="128" stroke="#f43f5e" stroke-width="1" opacity="0.5"/>
+      <line x1="220" y1="96" x2="220" y2="128" stroke="#f43f5e" stroke-width="1" opacity="0.5"/>
+      <line x1="220" y1="96" x2="260" y2="128" stroke="#f43f5e" stroke-width="1" opacity="0.5"/>
+
+      <g class="node"><circle cx="180" cy="138" r="14" stroke="#f43f5e"/><text x="180" y="138">N4</text></g>
+      <g class="node"><circle cx="220" cy="138" r="14" stroke="#f43f5e"/><text x="220" y="138">N5</text></g>
+      <g class="node"><circle cx="260" cy="138" r="14" stroke="#f43f5e"/><text x="260" y="138">N6</text></g>
+
+      <!-- Nivel labels -->
+      <text x="8" y="25" fill="#f43f5e" font-family="Space Mono" font-size="7" opacity="0.5">N0</text>
+      <text x="8" y="83" fill="#f43f5e" font-family="Space Mono" font-size="7" opacity="0.5">N1</text>
+      <text x="8" y="140" fill="#f43f5e" font-family="Space Mono" font-size="7" opacity="0.5">N2</text>
+
+      <text x="150" y="162" fill="#334155" font-family="Space Mono" font-size="8" text-anchor="middle">Nodos raíz → secundarios → hoja</text>
+    </svg>
+    <p class="desc">Configuración <strong>jerárquica en niveles</strong>. La raíz se conecta a nodos de segundo nivel (switches o hubs), que a su vez conectan a nodos hoja. Combina características de bus y estrella. Ideal para redes corporativas y WAN con múltiples subredes.</p>
+  </div>
+
+</div>
+
+<p style="text-align:center;margin-top:40px;font-family:'Space Mono',monospace;font-size:0.7rem;color:#1e293b;">
+  Basado en: Palmer (2001), Comer (1997), Raya Cabrera (2002)
+</p>
+
+</body>
+</html>
